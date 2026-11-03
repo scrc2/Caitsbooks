@@ -1600,7 +1600,7 @@ function cloudPanelHTML() {
         </ul></li>
       <li><strong>Paste the details here.</strong>
         <form id="cloud-form" class="cloud-form">
-          <label>GitHub username <input id="gh-owner" autocomplete="username" required value="caitlinscriven-spec"></label>
+          <label>GitHub username <input id="gh-owner" autocomplete="username" required value="${esc(location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'scrc2')}"></label>
           <label>Repository name <input id="gh-repo" required value="caitlinsbooklistings"></label>
           <label>Access key <input id="gh-token" type="password" autocomplete="off" required placeholder="github_pat_…"></label>
           <button class="btn primary" id="gh-connect">Connect and save</button>
