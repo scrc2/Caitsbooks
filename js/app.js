@@ -38,8 +38,18 @@ document.addEventListener('DOMContentLoaded', () => {
 /** One-off tidy-ups Caitlin asked for (27 Oct 2026). Safe to run again: each only changes what still needs it,
     so it also catches up a device whose copy of the library arrives later by sync. */
 function applyFixes() {
-  if (today() > '2026-12-31') return;
   let changed = false;
+  // Some catalogue listings spell names with lookalike letters (Cyrillic "е" for "e") or stray overlay marks,
+  // so "Rеbесса Yаrrоs" never matched Rebecca Yarros. Swap them back to plain letters, then look the book up afresh.
+  for (const b of Store.books) {
+    const title = unspoof(b.title), authors = b.authors.map(unspoof);
+    if (title !== b.title || authors.join('|') !== b.authors.join('|')) {
+      b.title = title; b.authors = authors;
+      b.enriched = false; b.appleTried = false; b.genresTried = false; b.seriesChecked = false;
+      changed = true;
+    }
+  }
+  if (today() > '2026-12-31') { if (changed) Store.save(); return; }
   for (const b of Store.books) {
     const backman = (b.authors[0] || '').includes('Backman');
     if (backman && b.title === 'Mina vänner') { b.title = 'My Friends'; b.titleOk = true; changed = true; }
@@ -57,6 +67,15 @@ function applyFixes() {
     changed = true;
   }
   if (changed) Store.save();
+}
+
+const LOOKALIKES = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's',
+  'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'І': 'I' };
+/** Plain letters for words that mix Latin with lookalike Cyrillic; real Cyrillic words are left alone. */
+function unspoof(text) {
+  return String(text || '')
+    .replace(/[\u0334-\u0338\u20d2-\u20d3]/g, '') // overlay marks: strike-throughs and tildes drawn over letters
+    .replace(/\S+/g, w => /[A-Za-z]/.test(w) && /[\u0400-\u04ff]/.test(w) ? w.replace(/[\u0400-\u04ff]/g, c => LOOKALIKES[c] || c) : w);
 }
 
 function route() {
